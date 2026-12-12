@@ -1,0 +1,100 @@
+
+from app.llm import generate_response
+from app.agent import execute_tools
+from app.tools.registry import tools
+from app.state import ResearchState
+
+
+state = ResearchState()
+
+
+messages = [
+    {
+        "role": "system",
+        "content": (
+            "You are an intelligent research assistant. "
+            "Research the user's question using the available tools. "
+            "You have a strict research budget of 4 tool calls. "
+            "Search for relevant information and open useful webpages. "
+            "Avoid repeating searches or opening the same URL twice. "
+            "Do not perform unnecessary tool calls. "
+            "When research is sufficient, provide a comprehensive answer. "
+            "Clearly mention uncertainties or missing information."
+        )
+    },
+    {
+        "role": "user",
+        "content": "Find the latest developments in humanoid robots."
+    }
+]
+
+
+MAX_ITERATIONS = 3
+
+
+# Agent loop
+for iteration in range(MAX_ITERATIONS):
+
+    print(f"\n========== ITERATION {iteration + 1} ==========")
+
+    response = generate_response(
+        messages=messages,
+        tools=tools,
+        return_raw=True
+    )
+
+    assistant_message = response.choices[0].message
+
+    if assistant_message.tool_calls:
+
+        print("LLM requested tool execution.")
+
+        execute_tools(
+            assistant_message,
+            messages,
+            state
+        )
+
+    else:
+
+        print("\n========== FINAL RESEARCH ANSWER ==========\n")
+        print(assistant_message.content)
+
+        break
+
+else:
+
+    print("\nMaximum iterations reached.")
+    print("Generating final research answer...")
+
+    # Use evidence stored in ResearchState
+    final_messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are a research report writer. "
+                "Use the supplied research evidence to answer the question. "
+                "Do not use tools. "
+                "Clearly identify uncertainties and missing information."
+            )
+        },
+        {
+            "role": "user",
+            "content": (
+                "Research question: Find the latest developments "
+                "in humanoid robots.\n\n"
+                "Collected research evidence:\n"
+                + "\n\n".join(
+                    str(item) for item in state.evidence
+                )
+            )
+        }
+    ]
+
+    final_response = generate_response(
+        messages=final_messages,
+        max_tokens=2000
+    )
+
+    print("\n========== FINAL RESEARCH ANSWER ==========\n")
+    print(final_response)
