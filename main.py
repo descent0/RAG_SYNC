@@ -7,27 +7,36 @@ from app.state import ResearchState
 
 state = ResearchState()
 
+from app.planner import create_research_plan
+
+question = "Find the latest developments in humanoid robots."
+
+research_plan = create_research_plan(question)
+
+print("\n========== RESEARCH PLAN ==========\n")
+print(research_plan)
+
 
 messages = [
     {
         "role": "system",
         "content": (
             "You are an intelligent research assistant. "
-            "Research the user's question using the available tools. "
-            "You have a strict research budget of 4 tool calls. "
-            "Search for relevant information and open useful webpages. "
-            "Avoid repeating searches or opening the same URL twice. "
-            "Do not perform unnecessary tool calls. "
-            "When research is sufficient, provide a comprehensive answer. "
-            "Clearly mention uncertainties or missing information."
+            "Follow the supplied research plan. "
+            "Research each subtopic using the available tools. "
+            "Avoid duplicate searches and URLs. "
+            "Use the research budget efficiently. "
+            "When sufficient evidence is collected, provide a comprehensive answer."
         )
     },
     {
         "role": "user",
-        "content": "Find the latest developments in humanoid robots."
+        "content": (
+            f"Research question: {question}\n\n"
+            f"Research plan:\n{research_plan}"
+        )
     }
 ]
-
 
 MAX_ITERATIONS = 3
 
