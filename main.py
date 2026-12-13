@@ -67,6 +67,9 @@ else:
     print("\nMaximum iterations reached.")
     print("Generating final research answer...")
 
+    print()
+    print("STATE",state.evidence)
+
     # Use evidence stored in ResearchState
     final_messages = [
         {

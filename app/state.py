@@ -1,3 +1,4 @@
+
 class ResearchState:
 
     def __init__(self):
@@ -6,7 +7,6 @@ class ResearchState:
 
     def is_duplicate(self, key, value):
         normalized_value = value.lower().strip()
-
         return normalized_value in self.processed_items.get(key, set())
 
     def mark_processed(self, key, value):
@@ -17,5 +17,9 @@ class ResearchState:
 
         self.processed_items[key].add(normalized_value)
 
-    def add_evidence(self, evidence):
-        self.evidence.append(evidence)
+    def add_evidence(self, source_type, data):
+
+        self.evidence.append({
+            "source_type": source_type,
+            "data": data
+        })

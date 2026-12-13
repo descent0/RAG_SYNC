@@ -50,7 +50,9 @@ def execute_tools(assistant_message, messages, state):
                 if duplicate_key:
                     state.mark_processed(duplicate_key, value)
 
-                state.add_evidence(tool_result)
+                evidence_type = tool_config.get("evidence_type", "unknown")
+                
+                state.add_evidence(evidence_type, tool_result)
 
                 result = {
                     "success": True,

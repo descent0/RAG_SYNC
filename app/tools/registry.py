@@ -6,12 +6,14 @@ from app.tools.read import open_url
 available_tools = {
     "search_web": {
         "function": search_web,
-        "duplicate_key": "query"
+        "duplicate_key": "query",
+        "evidence_type": "search"
     },
 
     "open_url": {
         "function": open_url,
-        "duplicate_key": "url"
+        "duplicate_key": "url",
+        "evidence_type": "webpage"
     }
 }
 
