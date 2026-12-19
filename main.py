@@ -30,9 +30,8 @@ messages = [
             "You are an intelligent research assistant. "
             "Follow the supplied research plan. "
             "Research each subtopic using the available tools. "
-            "Avoid duplicate searches and URLs. "
-            "Use the research budget efficiently. "
-            "When sufficient evidence is collected, stop researching."
+            "Avoid repeating searches and URLs. "
+            "Use the research budget efficiently."
         )
     },
     {
@@ -98,7 +97,7 @@ for round_number in range(MAX_RESEARCH_ROUNDS):
     print(evaluation)
 
     # 5. Check evaluation verdict
-    if "VERDICT: SUFFICIENT" in evaluation.upper():
+    if evaluation["verdict"].upper() == "SUFFICIENT":
 
         print("\nResearch is sufficient!")
         break
@@ -107,26 +106,30 @@ for round_number in range(MAX_RESEARCH_ROUNDS):
     print("\nResearch is insufficient. Continuing research...")
 
     messages = [
-    {
-        "role": "system",
-        "content": (
-            "You are an intelligent research assistant. "
-            "Follow the research plan and evaluator feedback. "
-            "Research missing information using available tools. "
-            "Avoid repeating previous searches and URLs."
-        )
-    },
-    {
-        "role": "user",
-        "content": (
-            f"Research question: {question}\n\n"
-            f"Research plan:\n{research_plan}\n\n"
-            f"Previous evaluation:\n{evaluation}\n\n"
-            f"Previously collected evidence:\n{state.evidence}\n\n"
-            "Continue researching missing information."
-        )
-    }
-]
+        {
+            "role": "system",
+            "content": (
+                "You are an intelligent research assistant. "
+                "Follow the research plan and evaluator feedback. "
+                "Research missing information using available tools. "
+                "Avoid repeating previous searches and URLs."
+            )
+        },
+        {
+            "role": "user",
+            "content": (
+                f"Research question: {question}\n\n"
+                f"Research plan:\n{research_plan}\n\n"
+                f"Missing information:\n"
+                f"{evaluation['missing_information']}\n\n"
+                f"Suggested searches:\n"
+                f"{evaluation['next_searches']}\n\n"
+                f"Previously collected evidence:\n"
+                f"{state.evidence}\n\n"
+                "Continue researching the missing information."
+            )
+        }
+    ]
 
 else:
 
