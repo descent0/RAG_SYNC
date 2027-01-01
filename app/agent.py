@@ -1,3 +1,4 @@
+
 import json
 
 from app.tools.registry import available_tools
@@ -47,17 +48,25 @@ def execute_tools(assistant_message, messages, state):
                 function_to_call = tool_config["function"]
                 tool_result = function_to_call(**arguments)
 
-                if duplicate_key:
-                    state.mark_processed(duplicate_key, value)
+                # Check whether the tool returned an error.
+                if isinstance(tool_result, dict) and tool_result.get("error"):
+                    result = {
+                        "success": False,
+                        "error": tool_result["error"]
+                    }
 
-                evidence_type = tool_config.get("evidence_type", "unknown")
-                
-                state.add_evidence(evidence_type, tool_result)
+                else:
+                    # Mark as processed only after successful execution.
+                    if duplicate_key:
+                        state.mark_processed(duplicate_key, value)
 
-                result = {
-                    "success": True,
-                    "data": tool_result
-                }
+                    evidence_type = tool_config.get("evidence_type", "unknown")
+                    state.add_evidence(evidence_type, tool_result)
+
+                    result = {
+                        "success": True,
+                        "data": tool_result
+                    }
 
             except Exception as error:
                 result = {
