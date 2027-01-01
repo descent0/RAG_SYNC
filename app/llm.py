@@ -33,6 +33,17 @@ def generate_response(
 
     response = client.chat.completions.create(**request_params)
 
+    usage = response.usage
+    if usage is not None:
+        print(
+            "LLM token usage: "
+            f"prompt={usage.prompt_tokens}, "
+            f"completion={usage.completion_tokens}, "
+            f"total={usage.total_tokens}"
+        )
+    else:
+        print("LLM token usage unavailable in response.")
+
     if return_raw:
         return response
 

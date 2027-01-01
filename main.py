@@ -1,10 +1,20 @@
 
+from groq import APIError
+
 from app.llm import generate_response
 from app.agent import execute_tools
 from app.tools.registry import tools
 from app.state import ResearchState
 from app.planner import create_research_plan
 from app.evaluator.research_eval import evaluate_research
+
+
+def call_with_api_error_handling(function, *args, **kwargs):
+    try:
+        return function(*args, **kwargs)
+    except APIError as error:
+        print(f"LLM request failed: {error}")
+        raise SystemExit(1) from None
 
 
 # Initialize research state
@@ -16,7 +26,10 @@ question = "Find the latest developments in humanoid robots."
 
 
 # 1. Create research plan
-research_plan = create_research_plan(question)
+research_plan = call_with_api_error_handling(
+    create_research_plan,
+    question
+)
 
 print("\n========== RESEARCH PLAN ==========\n")
 print(research_plan)
@@ -61,7 +74,8 @@ for round_number in range(MAX_RESEARCH_ROUNDS):
 
         print(f"\n========== ITERATION {iteration + 1} ==========")
 
-        response = generate_response(
+        response = call_with_api_error_handling(
+            generate_response,
             messages=messages,
             tools=tools,
             return_raw=True
@@ -87,7 +101,8 @@ for round_number in range(MAX_RESEARCH_ROUNDS):
     # 4. Evaluate collected research
     print("\nEvaluating collected evidence...")
 
-    evaluation = evaluate_research(
+    evaluation = call_with_api_error_handling(
+        evaluate_research,
         question=question,
         research_plan=research_plan,
         evidence=state.evidence
@@ -166,7 +181,8 @@ final_messages = [
 ]
 
 
-final_response = generate_response(
+final_response = call_with_api_error_handling(
+    generate_response,
     messages=final_messages,
     max_tokens=2000
 )
