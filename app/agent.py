@@ -61,11 +61,14 @@ def execute_tools(assistant_message, messages, state):
                         state.mark_processed(duplicate_key, value)
 
                     evidence_type = tool_config.get("evidence_type", "unknown")
-                    state.add_evidence(evidence_type, tool_result)
+                    unique_evidence = state.add_evidence(
+                        evidence_type,
+                        tool_result
+                    )
 
                     result = {
                         "success": True,
-                        "data": tool_result
+                        "data": unique_evidence
                     }
 
             except Exception as error:
