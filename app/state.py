@@ -1,4 +1,7 @@
 
+from app.evaluator.source_credibility import assess_source
+
+
 class ResearchState:
 
     def __init__(self):
@@ -19,7 +22,13 @@ class ResearchState:
 
     def add_evidence(self, source_type, data):
 
+        credibility = None
+
+        if source_type == "webpage" and isinstance(data, dict):
+            credibility = assess_source(data.get("url", ""))
+
         self.evidence.append({
             "source_type": source_type,
-            "data": data
+            "data": data,
+            "credibility": credibility
         })
